@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24483E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Проверка">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Мастерио · проверка</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f1ec; --surface:#fffdf8; --ink:#1d1b18; --muted:#6b645a; --line:#e2d8c9;
+  --green:#24483e; --green-700:#2f5d50; --orange:#e4895a; --warn-bg:#fbeee0; --ok:#2f5d50; --bad:#a3402f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,Roboto,sans-serif;
+  padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+main{max-width:560px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px;font-weight:700}
+.lead{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:700;display:flex;gap:8px;align-items:baseline}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;
+  background:var(--green);color:#fff;font-size:13px;font-weight:700;flex:0 0 auto}
+.hint{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 140px;min-width:0;min-height:46px;padding:10px 12px;font:inherit;color:inherit;
+  background:#fff;border:1.5px solid var(--line);border-radius:11px}
+button{font:inherit;font-weight:600;min-height:46px;padding:10px 14px;border-radius:11px;border:0;cursor:pointer;
+  background:var(--green);color:#fff;-webkit-tap-highlight-color:transparent}
+button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+button:disabled{opacity:.45}
+button:active{transform:translateY(1px)}
+ul.list{list-style:none;margin:10px 0 0;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+ul.list li small{color:var(--muted);white-space:nowrap}
+.kv{font-size:14px;color:var(--muted);margin:8px 0 0}
+.kv b{color:var(--ink)}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:#ece4d8;color:var(--muted)}
+.badge.on{background:#e2efe8;color:var(--ok)}
+.badge.off{background:#f7e3dd;color:var(--bad)}
+.bar{height:8px;background:#ece4d8;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs figure{margin:0;width:88px}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:9px;border:1.5px solid var(--line);display:block}
+.thumbs figcaption{font-size:11px;color:var(--muted);text-align:center;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea{width:100%;min-height:190px;padding:11px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;
+  border:1.5px solid var(--line);border-radius:11px;background:#fff;color:inherit;resize:vertical}
+.err{background:var(--warn-bg);border:1.5px solid #e8cdb5;color:#7a3f22;border-radius:11px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Мастерио · проверка iPhone</h1>
+  <p class="lead">Это не приложение, а измерительный прибор. Пройдите шаги по порядку и пришлите отчёт в конце.</p>
+
+  <div id="fatal" class="err" hidden></div>
+
+  <section class="card">
+    <h2><span class="num">1</span> Установка</h2>
+    <p class="hint">Если открыто в Safari — установите: «Поделиться» → «На экран Домой».</p>
+    <div><span id="mode" class="badge">проверяю…</span> <span id="sw" class="badge">офлайн-служба: проверяю…</span></div>
+    <p class="kv" id="runinfo"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> Данные</h2>
+    <p class="hint">Добавьте пару клиентов и перезапустите приложение — записи должны остаться.</p>
+    <div class="row">
+      <input id="name" type="text" placeholder="Имя клиента" autocomplete="off" enterkeyhint="done">
+      <button id="add">Добавить</button>
+    </div>
+    <ul class="list" id="clients"></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> Объём хранилища</h2>
+    <p class="hint">Запишем 320 МБ и прочитаем обратно. Может занять 1–3 минуты, телефон может греться.</p>
+    <div class="row">
+      <button id="capwrite">Записать 320 МБ</button>
+      <button id="capread" class="sec">Проверить</button>
+      <button id="capclear" class="sec">Освободить</button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="kv" id="capstate">Тест не проводился.</p>
+    <p class="kv" id="est"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span> Копия</h2>
+    <p class="hint">Скачайте копию в «Файлы», затем удалите данные и восстановите из копии.</p>
+    <div class="row">
+      <button id="export">Сохранить копию</button>
+      <button id="importBtn" class="sec">Восстановить</button>
+      <button id="wipe" class="sec">Удалить все данные</button>
+    </div>
+    <input id="file" type="file" accept="application/json,.json" hidden>
+    <p class="kv" id="bstate"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span> Фото</h2>
+    <p class="hint">Добавьте 3 фото. Потом удалите их из галереи телефона и проверьте, что осталось здесь.</p>
+    <div class="row">
+      <button id="photo">Добавить фото</button>
+      <button id="photoClear" class="sec">Убрать все</button>
+    </div>
+    <input id="photoInput" type="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="kv" id="pstate"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span> Отчёт</h2>
+    <p class="hint">Нажмите «Собрать отчёт» — получится текст. Скопируйте его или сделайте скриншот.</p>
+    <div class="row">
+      <button id="report">Собрать отчёт</button>
+      <button id="copy" class="sec">Скопировать</button>
+    </div>
+    <textarea id="reportText" spellcheck="false" placeholder="Здесь появится отчёт"></textarea>
+  </section>
+
+  <footer>Мастерио · служебная страница проверки. Данные никуда не отправляются.</footer>
+</main>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const DB_NAME = 'masterio-check', DB_VER = 1;
+let dbp = null;
+let photoCount = 0, swState = 'нет', persistState = null;
+const state = { clients: [], firstRun: null, runs: 0, cap: null };
+
+/* ---------- база ---------- */
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if (!db.objectStoreNames.contains('chunks')) db.createObjectStore('chunks');
+      if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+    };
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+function store(name, mode) { return dbp.transaction(name, mode || 'readonly').objectStore(name); }
+function req(r) { return new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); }); }
+const kvGet = (k) => req(store('kv').get(k));
+const kvSet = (k, v) => req(store('kv', 'readwrite').put(v, k));
+
+/* ---------- утилиты ---------- */
+function mb(bytes) { return (bytes / 1048576).toFixed(bytes > 10485760 ? 0 : 1) + ' МБ'; }
+function standalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function stamp() {
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+
+/* ---------- шаг 1 ---------- */
+function renderMode() {
+  const el = $('#mode');
+  if (standalone()) { el.textContent = 'установлено с «Домой»'; el.className = 'badge on'; }
+  else { el.textContent = 'открыто в браузере'; el.className = 'badge off'; }
+  $('#runinfo').innerHTML = 'Запусков: <b>' + state.runs + '</b>. Первый запуск: <b>' +
+    new Date(state.firstRun).toLocaleString('ru-RU') + '</b>.';
+}
+
+/* ---------- шаг 2 ---------- */
+function renderClients() {
+  const ul = $('#clients');
+  ul.textContent = '';
+  state.clients.forEach((c, i) => {
+    const li = document.createElement('li');
+    const n = document.createElement('span');
+    n.textContent = (i + 1) + '. ' + c.n;
+    const s = document.createElement('small');
+    s.textContent = new Date(c.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    li.append(n, s);
+    ul.append(li);
+  });
+}
+function addClient() {
+  const v = $('#name').value.trim();
+  if (!v) return;
+  state.clients.push({ n: v, t: Date.now() });
+  $('#name').value = '';
+  renderClients();
+  $('#name').focus();
+  kvSet('clients', state.clients).catch(() => {});
+}
+
+/* ---------- шаг 3 ---------- */
+async function estimate() {
+  if (!navigator.storage || !navigator.storage.estimate) return null;
+  try { return await navigator.storage.estimate(); } catch (e) { return null; }
+}
+async function renderEstimate() {
+  const e = await estimate();
+  const el = $('#est');
+  if (!e) { el.textContent = 'Браузер не сообщает размер хранилища.'; return; }
+  el.innerHTML = 'Занято: <b>' + mb(e.usage || 0) + '</b> из доступных <b>' + mb(e.quota || 0) + '</b>. ' +
+    'Постоянное хранилище: <b>' + (persistState === true ? 'разрешено' : persistState === false ? 'не разрешено' : 'неизвестно') + '</b>.';
+}
+function setProgress(done, total) {
+  $('#prog').style.width = Math.min(100, Math.round(done / total * 100)) + '%';
+}
+async function capWrite() {
+  const params = new URLSearchParams(location.search);
+  const totalMB = Number(params.get('cap')) || 320;
+  const chunkMB = 8, count = Math.ceil(totalMB / chunkMB), size = chunkMB * 1048576;
+  const totalBytes = count * size;
+  const btn = $('#capwrite'); btn.disabled = true;
+  let done = 0, error = null;
+  const t0 = performance.now();
+  $('#capstate').textContent = 'Пишу… 0%';
+  try {
+    for (let i = 0; i < count; i++) {
+      const buf = new Uint8Array(size);
+      for (let j = 0; j < size; j += 4096) buf[j] = (i * 31 + j) & 255;
+      await req(store('chunks', 'readwrite').put(new Blob([buf]), 'big-' + i));
+      done += size;
+      setProgress(done, totalBytes);
+      $('#capstate').textContent = 'Пишу… ' + Math.round(done / totalBytes * 100) + '% (' + mb(done) + ')';
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    state.cap = 'записано ' + mb(done) + ' за ' + sec + ' с';
+    $('#capstate').innerHTML = '<span class="ok">Записано ' + mb(done) + ' за ' + sec + ' с.</span>';
+    await kvSet('cap', state.cap);
+  } catch (e) {
+    error = e;
+    state.cap = 'ошибка после ' + mb(done) + ': ' + (e && e.name ? e.name : e);
+    $('#capstate').innerHTML = '<span class="bad">Ошибка после ' + mb(done) + ': ' +
+      ((e && e.name) || e) + '.</span> Это тоже результат — пришлите его.';
+    await kvSet('cap', state.cap);
+  } finally {
+    btn.disabled = false;
+    await renderEstimate();
+  }
+}
+async function capRead() {
+  $('#capstate').textContent = 'Читаю…';
+  try {
+    const all = await req(store('chunks').getAll());
+    const size = all.reduce((s, b) => s + (b && b.size ? b.size : 0), 0);
+    if (!all.length) { $('#capstate').textContent = 'В хранилище нет тестовых данных — сначала запишите.'; return; }
+    $('#capstate').innerHTML = '<span class="ok">Прочитано ' + all.length + ' частей, ' + mb(size) + '.</span>';
+    state.cap = (state.cap || '') + '; прочитано ' + mb(size);
+  } catch (e) {
+    $('#capstate').innerHTML = '<span class="bad">Не читается: ' + ((e && e.name) || e) + '</span>';
+  }
+  await renderEstimate();
+}
+async function capClear() {
+  await req(store('chunks', 'readwrite').clear());
+  setProgress(0, 1);
+  $('#capstate').textContent = 'Тестовые данные удалены.';
+  state.cap = null;
+  await kvSet('cap', null);
+  await renderEstimate();
+}
+
+/* ---------- шаг 4 ---------- */
+function blobToDataURL(b) {
+  return new Promise((resolve) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.readAsDataURL(b); });
+}
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function exportBackup() {
+  const photos = await req(store('photos').getAll());
+  const data = {
+    app: 'masterio-check', version: 1, at: new Date().toISOString(),
+    clients: state.clients,
+    photos: await Promise.all(photos.map(async (p) => ({ id: p.id, data: await blobToDataURL(p.blob) })))
+  };
+  const text = JSON.stringify(data);
+  download(new Blob([text], { type: 'application/json' }), 'masterio-check-' + stamp() + '.json');
+  $('#bstate').textContent = 'Копия отправлена в загрузки. Размер: ' + mb(new Blob([text]).size) + '.';
+}
+async function importBackup(file) {
+  const text = await file.text();
+  let data;
+  try { data = JSON.parse(text); } catch (e) { $('#bstate').textContent = 'Файл не читается как JSON.'; return; }
+  if (!data || data.app !== 'masterio-check') { $('#bstate').textContent = 'Это не наша копия.'; return; }
+  state.clients = Array.isArray(data.clients) ? data.clients : [];
+  await kvSet('clients', state.clients);
+  await req(store('photos', 'readwrite').clear());
+  for (const p of (data.photos || [])) {
+    const blob = await (await fetch(p.data)).blob();
+    await req(store('photos', 'readwrite').put({ id: p.id, blob: blob }, p.id));
+  }
+  renderClients(); await renderPhotos();
+  $('#bstate').innerHTML = '<span class="ok">Восстановлено: клиентов ' + state.clients.length +
+    ', фото ' + (data.photos || []).length + '.</span>';
+}
+async function wipe() {
+  if (!confirm('Удалить все данные проверки? Это шаг к восстановлению из копии.')) return;
+  await req(store('kv', 'readwrite').delete('clients'));
+  await req(store('kv', 'readwrite').delete('cap'));
+  await req(store('chunks', 'readwrite').clear());
+  await req(store('photos', 'readwrite').clear());
+  state.clients = []; photoCount = 0; state.cap = null;
+  $('#capstate').textContent = 'Тест не проводился.';
+  renderClients(); await renderPhotos(); await renderEstimate();
+  $('#bstate').textContent = 'Все данные удалены.';
+}
+
+/* ---------- шаг 5 ---------- */
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('не картинка')); };
+    img.src = url;
+  });
+}
+async function addPhoto(file) {
+  const img = await loadImage(file);
+  const max = 1024;
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k);
+  c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82));
+  const id = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7);
+  await req(store('photos', 'readwrite').put({ id: id, blob: blob, w: c.width, h: c.height }, id));
+  return blob.size;
+}
+async function renderPhotos() {
+  const all = await req(store('photos').getAll());
+  photoCount = all.length;
+  const box = $('#thumbs');
+  box.textContent = '';
+  let bytes = 0;
+  for (const p of all) {
+    bytes += p.blob.size;
+    const fig = document.createElement('figure');
+    const im = document.createElement('img');
+    im.src = URL.createObjectURL(p.blob);
+    im.alt = 'фото';
+    const cap = document.createElement('figcaption');
+    cap.textContent = mb(p.blob.size);
+    fig.append(im, cap);
+    box.append(fig);
+  }
+  $('#pstate').textContent = all.length ? 'Фото: ' + all.length + ', всего ' + mb(bytes) + '.' : 'Фото нет.';
+}
+async function clearPhotos() {
+  await req(store('photos', 'readwrite').clear());
+  await renderPhotos();
+  await renderEstimate();
+}
+
+/* ---------- шаг 6 ---------- */
+async function makeReport() {
+  const e = await estimate();
+  const lines = [
+    'Мастерио · отчёт проверки iPhone',
+    'Дата: ' + new Date().toLocaleString('ru-RU'),
+    'Устройство: ' + navigator.userAgent,
+    'Режим: ' + (standalone() ? 'установлено с экрана «Домой»' : 'открыто в браузере'),
+    'Офлайн-служба: ' + swState,
+    'Запусков: ' + state.runs,
+    'Первый запуск: ' + new Date(state.firstRun).toLocaleString('ru-RU'),
+    'Клиентов: ' + state.clients.length,
+    'Фото: ' + photoCount,
+    'Занято: ' + (e ? mb(e.usage || 0) + ' из ' + mb(e.quota || 0) : 'нет данных'),
+    'Постоянное хранилище: ' + (persistState === true ? 'да' : persistState === false ? 'нет' : 'неизвестно'),
+    'Тест объёма: ' + (state.cap || 'не проводился'),
+    '',
+    'Заметки тестировщика (напишите здесь, что удивило):',
+    ''
+  ];
+  $('#reportText').value = lines.join('\n');
+}
+
+/* ---------- запуск ---------- */
+async function boot() {
+  try {
+    dbp = await openDB();
+  } catch (e) {
+    $('#fatal').hidden = false;
+    $('#fatal').textContent = 'Хранилище недоступно: ' + ((e && e.name) || e) +
+      '. Возможно, страница открыта в приватном режиме — это важный результат, пришлите его.';
+    return;
+  }
+  state.firstRun = await kvGet('firstRun');
+  if (!state.firstRun) { state.firstRun = new Date().toISOString(); await kvSet('firstRun', state.firstRun); }
+  state.runs = ((await kvGet('runs')) || 0) + 1;
+  await kvSet('runs', state.runs);
+  state.clients = (await kvGet('clients')) || [];
+  const cap = await kvGet('cap');
+  if (cap) { state.cap = cap; $('#capstate').textContent = 'Прошлый тест: ' + cap; }
+  renderMode(); renderClients(); await renderPhotos(); await renderEstimate();
+
+  if (navigator.storage && navigator.storage.persist) {
+    try { persistState = await navigator.storage.persist(); } catch (e) { persistState = false; }
+  }
+  await renderEstimate();
+
+  if ('serviceWorker' in navigator) {
+    const sw = $('#sw');
+    sw.textContent = 'офлайн-служба: ставится…';
+    try {
+      await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      swState = 'готова';
+      sw.textContent = 'офлайн-служба: готова';
+      sw.className = 'badge on';
+    } catch (e) {
+      swState = 'ошибка: ' + ((e && e.name) || e);
+      sw.textContent = 'офлайн-служба: ошибка';
+      sw.className = 'badge off';
+    }
+  }
+}
+
+$('#add').addEventListener('click', addClient);
+$('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') addClient(); });
+$('#capwrite').addEventListener('click', capWrite);
+$('#capread').addEventListener('click', capRead);
+$('#capclear').addEventListener('click', capClear);
+$('#export').addEventListener('click', exportBackup);
+$('#importBtn').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) await importBackup(f); e.target.value = ''; });
+$('#wipe').addEventListener('click', wipe);
+$('#photo').addEventListener('click', () => $('#photoInput').click());
+$('#photoInput').addEventListener('change', async (e) => {
+  for (const f of [...e.target.files]) { try { await addPhoto(f); } catch (err) { $('#pstate').textContent = 'Фото не прочиталось: ' + err.message; } }
+  e.target.value = ''; await renderPhotos(); await renderEstimate();
+});
+$('#photoClear').addEventListener('click', clearPhotos);
+$('#report').addEventListener('click', makeReport);
+$('#copy').addEventListener('click', async () => {
+  const t = $('#reportText').value;
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); $('#copy').textContent = 'Скопировано'; }
+  catch (e) { $('#reportText').select(); }
+});
+
+boot();
+</script>
+</body>
+</html>
